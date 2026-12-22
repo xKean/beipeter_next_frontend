@@ -3,7 +3,6 @@ import * as path from 'node:path'
 import * as runtime from 'react/jsx-runtime'
 
 import { evaluate } from '@mdx-js/mdx'
-import * as cheerio from 'cheerio'
 import { Feed } from 'feed'
 // react-dom/server.browser is the supported entry point for a Next.js server
 // route (direct imports of 'react-dom/server' are blocked by the Next.js
@@ -19,7 +18,7 @@ export const dynamic = 'force-static'
 // real ArticleLayout (a client component that depends on next/navigation and
 // app context) because renderToStaticMarkup cannot evaluate client components.
 function StubArticleLayout({ children }: { children?: React.ReactNode }) {
-  return <div data-mdx-content>{children}</div>
+  return <>{children}</>
 }
 
 async function renderArticleHtml(slug: string): Promise<string> {
@@ -72,12 +71,7 @@ async function renderArticleHtml(slug: string): Promise<string> {
     useMDXComponents: () => stubMap,
   })
 
-  const html = renderToStaticMarkup(<MDXContent components={stubMap} />)
-
-  const $ = cheerio.load(html)
-  return (
-    $('[data-mdx-content]').first().html() ?? $('article').first().html() ?? html
-  )
+  return renderToStaticMarkup(<MDXContent components={stubMap} />)
 }
 
 export async function GET() {
